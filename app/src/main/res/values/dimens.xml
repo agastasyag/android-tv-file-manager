@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="safe_h">40dp</dimen>
+    <dimen name="safe_v">24dp</dimen>
+    <dimen name="radius">10dp</dimen>
+</resources>

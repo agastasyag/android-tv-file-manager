@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Whole filesystem, so files on USB drives (/storage/XXXX-XXXX) can be opened in other apps too.
+         Only files the user picks are shared, one grant per open. -->
+    <root-path name="root" path="/" />
+</paths>

@@ -1,0 +1,22 @@
+# Build output
+.gradle/
+build/
+app/build/
+*.apk
+*.aab
+*.idsig
+
+# Machine-specific
+local.properties
+.idea/
+*.iml
+
+# Signing: never commit keys or their passwords
+keystore.properties
+*.jks
+*.keystore
+
+# Local notes and test material
+screenshots/
+testapp/
+UNINSTALL.md

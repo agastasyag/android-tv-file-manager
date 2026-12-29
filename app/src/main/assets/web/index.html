@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>File Manager</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1117;--panel:#141d26;--line:#26313b;--text:#f2f5f8;--dim:#a9b4bf;--faint:#6e7a86;--accent:#7cc4ff;--ok:#8be39b;--bad:#ff9a8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:4px 0 2px}
+h2{font-size:17px;margin:0 0 10px}
+.sub{color:var(--dim);margin:0 0 18px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.pick{display:block;text-align:center;padding:18px;border-radius:12px;background:var(--accent);color:#0b1620;font-weight:700;font-size:18px;cursor:pointer}
+.pick input{display:none}
+.hint{color:var(--faint);font-size:13px;margin:10px 0 0}
+ul{list-style:none;margin:0;padding:0}
+.up li{padding:10px 0;border-top:1px solid var(--line)}
+.up li:first-child{border-top:0}
+.row{display:flex;justify-content:space-between;gap:10px}
+.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.st{color:var(--dim);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}
+.bar{height:5px;background:#ffffff1a;border-radius:3px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.crumb{color:var(--dim);font-size:14px;margin-bottom:8px;word-break:break-all}
+.files a{display:flex;justify-content:space-between;gap:10px;padding:11px 4px;border-top:1px solid var(--line);color:var(--text);text-decoration:none}
+.files a:first-child{border-top:0}
+.files a.d .nm::before{content:"\1F4C1  "}
+.files .st{flex:none}
+button.sm{background:none;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:6px 12px;font-size:14px}
+.empty{color:var(--faint);padding:8px 0}
+</style></head>
+<body><main>
+<h1>File Manager</h1>
+<p class="sub" id="dest">Connected</p>
+
+<section>
+<label class="pick">Choose files to send to the TV<input type="file" id="files" multiple></label>
+<p class="hint">Photos, videos, APKs, anything. Keep this page open until every file shows "Saved".</p>
+<ul class="up" id="queue"></ul>
+</section>
+
+<section>
+<div class="row"><h2>Get files from the TV</h2><button class="sm" id="upbtn" hidden>Up</button></div>
+<div class="crumb" id="crumb"></div>
+<div class="files" id="list"><div class="empty">Loading…</div></div>
+</section>
+</main>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function fmt(n){if(n<1024)return n+" B";var u=["KB","MB","GB","TB"],i=-1;do{n/=1024;i++}while(n>=1024&&i<3);return n.toFixed(n<10?1:0)+" "+u[i]}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function onAuthFail(){location.href="/"}
+
+fetch("/api/info").then(function(r){if(r.status==401)return onAuthFail();return r.json()}).then(function(j){
+  if(j)$("dest").textContent="Sending to the "+j.dest+" folder on "+j.tv;
+});
+
+// ---- upload: one file at a time, raw body (no multipart), progress per file
+var queue=[],busy=false;
+$("files").addEventListener("change",function(){
+  for(var i=0;i<this.files.length;i++){
+    var f=this.files[i],li=el("li"),row=el("div","row"),st=el("span","st","waiting"),bar=el("div","bar"),fill=el("i");
+    row.appendChild(el("span","nm",f.name));row.appendChild(st);bar.appendChild(fill);li.appendChild(row);li.appendChild(bar);
+    $("queue").appendChild(li);queue.push({f:f,st:st,fill:fill});
+  }
+  this.value="";
+  next();
+});
+function next(){
+  if(busy||!queue.length)return;
+  busy=true;
+  var job=queue.shift(),x=new XMLHttpRequest(),t0=Date.now();
+  x.open("PUT","/api/upload?name="+encodeURIComponent(job.f.name));
+  x.upload.onprogress=function(e){if(!e.lengthComputable)return;var p=e.loaded/e.total;job.fill.style.width=(p*100).toFixed(1)+"%";
+    var s=(Date.now()-t0)/1000,rate=s>0?e.loaded/s:0;job.st.textContent=Math.floor(p*100)+"%  "+fmt(rate)+"/s"};
+  x.onload=function(){var j={};try{j=JSON.parse(x.responseText)}catch(e){}
+    if(x.status==200){job.fill.style.width="100%";job.st.textContent="Saved";job.st.className="st ok";if(j.name&&j.name!=job.f.name)job.st.textContent="Saved as "+j.name}
+    else if(x.status==401){onAuthFail();return}
+    else{job.st.textContent=j.error||("Failed ("+x.status+")");job.st.className="st bad"}
+    busy=false;next();if(!queue.length)load(cur)};
+  x.onerror=function(){job.st.textContent="Failed: TV not reachable";job.st.className="st bad";busy=false;next()};
+  job.st.textContent="0%";
+  x.send(job.f);
+}
+
+// ---- browse & download
+var cur="",parent=null;
+function load(p){
+  fetch("/api/list?p="+encodeURIComponent(p)).then(function(r){if(r.status==401)return onAuthFail();return r.json()}).then(function(j){
+    if(!j)return;
+    if(j.error){$("list").textContent=j.error;return}
+    cur=j.path;parent=j.parent;
+    $("crumb").textContent=j.path?j.path.replace(/^\/storage\/emulated\/0/,"Internal storage"):"Choose a drive";
+    $("upbtn").hidden=(j.parent===null);
+    var list=$("list");list.textContent="";
+    if(!j.entries.length)list.appendChild(el("div","empty","This folder is empty"));
+    j.entries.forEach(function(e){
+      var a=el("a",e.d?"d":"");a.appendChild(el("span","nm",e.n));a.appendChild(el("span","st",e.d?"":fmt(e.s)));
+      if(e.d){a.href="#";a.onclick=function(ev){ev.preventDefault();load(e.p)}}
+      else{a.href="/api/dl?p="+encodeURIComponent(e.p);a.setAttribute("download",e.n)}
+      list.appendChild(a);
+    });
+  });
+}
+$("upbtn").onclick=function(){load(parent||"")};
+load("");
+</script>
+</body></html>

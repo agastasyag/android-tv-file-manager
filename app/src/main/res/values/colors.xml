@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_top">#FF101820</color>
+    <color name="bg_bottom">#FF06090D</color>
+    <color name="panel">#B3141D26</color>
+    <color name="panel_border">#26FFFFFF</color>
+    <color name="item_focus">#33FFFFFF</color>
+    <color name="item_selected">#3369B4FF</color>
+    <color name="accent">#FF7CC4FF</color>
+    <color name="accent_dim">#667CC4FF</color>
+    <color name="warn">#FFFFB86B</color>
+    <color name="danger">#FFFF7A7A</color>
+    <color name="ok">#FF8BE39B</color>
+    <color name="text">#FFF2F5F8</color>
+    <color name="text_dim">#FFA9B4BF</color>
+    <color name="text_faint">#FF6E7A86</color>
+    <color name="bar_track">#22FFFFFF</color>
+    <color name="ic_folder">#FFF5C566</color>
+    <color name="ic_image">#FF8BD3A8</color>
+    <color name="ic_video">#FFFF9E7A</color>
+    <color name="ic_audio">#FFC9A2FF</color>
+    <color name="ic_apk">#FF9BE07A</color>
+    <color name="ic_doc">#FFB7C3CF</color>
+    <color name="ic_archive">#FFE0B07A</color>
+</resources>

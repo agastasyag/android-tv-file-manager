@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <LinearLayout android:layout_width="660dp" android:layout_height="wrap_content" android:layout_gravity="center"
+        android:orientation="vertical" android:background="@drawable/panel_bg" android:padding="36dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+            android:gravity="center_vertical">
+            <ImageView android:id="@+id/icon" android:layout_width="88dp" android:layout_height="88dp" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="22dp" android:orientation="vertical">
+                <TextView android:id="@+id/label" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textColor="@color/text" android:textSize="26sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" />
+                <TextView android:id="@+id/pkg" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" android:textColor="@color/text_dim" android:textSize="15sp" android:singleLine="true" android:ellipsize="middle" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/details" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" style="@style/Body" />
+        <TextView android:id="@+id/warning" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:textColor="@color/warn" android:textSize="15sp" android:visibility="gone" />
+        <ProgressBar android:id="@+id/progress" style="@style/Bar" android:layout_width="match_parent" android:layout_height="6dp"
+            android:layout_marginTop="16dp" android:max="1000" android:visibility="gone" />
+        <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:textColor="@color/text" android:textSize="15sp" android:visibility="gone" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+            android:layout_marginTop="24dp">
+            <TextView android:id="@+id/btnInstall" style="@style/BtnPrimary" android:text="Install" android:enabled="false" />
+            <TextView android:id="@+id/btnAllow" style="@style/Btn" android:text="Allow installs from File Manager" android:visibility="gone" />
+            <TextView android:id="@+id/btnOpenApp" style="@style/BtnPrimary" android:text="Open app" android:visibility="gone" />
+            <TextView android:id="@+id/btnCancel" style="@style/Btn" android:text="Cancel" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

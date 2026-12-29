@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="28dp"
+    android:paddingEnd="28dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
+    <TextView android:id="@+id/pName" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="@color/text" android:textSize="15sp" android:singleLine="true" android:ellipsize="middle" />
+    <ProgressBar android:id="@+id/pBar" style="@style/Bar" android:layout_width="match_parent" android:layout_height="8dp"
+        android:layout_marginTop="12dp" android:max="1000" />
+    <TextView android:id="@+id/pDetail" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:textColor="@color/text_dim" android:textSize="13sp" />
+</LinearLayout>
